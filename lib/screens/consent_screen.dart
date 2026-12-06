@@ -5,6 +5,7 @@
 // Kebijakan Privasi & Syarat Ketentuan (UU PDP: persetujuan yang jelas).
 // Waktu & versi persetujuan disimpan di HP sebagai bukti.
 import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_strings.dart';
@@ -46,12 +47,18 @@ class _ConsentScreenState extends State<ConsentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final points = [
-      (Icons.phone_android, S.t.consentPointLocal),
-      (Icons.cloud_sync_outlined, S.t.consentPointSync),
-      (Icons.backup_outlined, S.t.consentPointBackup),
-      (Icons.campaign_outlined, S.t.consentPointAds),
-    ];
+    final points = kIsWeb
+        ? [
+            (Icons.computer, S.t.consentPointLocalWeb),
+            (Icons.lock_outline, S.t.consentPointSyncWeb),
+            (Icons.block, S.t.consentPointNoAdsWeb),
+          ]
+        : [
+            (Icons.phone_android, S.t.consentPointLocal),
+            (Icons.cloud_sync_outlined, S.t.consentPointSync),
+            (Icons.backup_outlined, S.t.consentPointBackup),
+            (Icons.campaign_outlined, S.t.consentPointAds),
+          ];
     final linkStyle = TextStyle(
       color: AppColors.primary,
       decoration: TextDecoration.underline,

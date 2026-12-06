@@ -7,6 +7,8 @@
 // menyambungkannya.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -63,13 +65,24 @@ class BackupService {
     }
     final bytes = await encryptBackup(data, passphrase);
 
-    final dir = await getTemporaryDirectory();
     final fileName = _fileName();
-    final file = File('${dir.path}/$fileName');
-    await file.writeAsBytes(bytes);
-    await Share.shareXFiles([
-      XFile(file.path, name: fileName),
-    ], text: 'Backup DuitKita');
+    if (kIsWeb) {
+      // Browser: file langsung diunduh / dibagikan dari memori.
+      await Share.shareXFiles([
+        XFile.fromData(
+          bytes,
+          name: fileName,
+          mimeType: 'application/octet-stream',
+        ),
+      ], text: 'Backup DuitKita');
+    } else {
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/$fileName');
+      await file.writeAsBytes(bytes);
+      await Share.shareXFiles([
+        XFile(file.path, name: fileName),
+      ], text: 'Backup DuitKita');
+    }
     await BackupReminder.markBackedUp();
     return attachmentCount;
   }
@@ -79,13 +92,24 @@ class BackupService {
   static Future<BackupPreview?> pickAndDecryptLocalFile(
     String passphrase,
   ) async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.any);
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.any,
+      withData: kIsWeb,
+    );
     if (result == null || result.files.isEmpty) return null;
-    final path = result.files.first.path;
-    if (path == null) {
-      throw Exception('Tidak bisa membaca file yang dipilih.');
+    final picked = result.files.first;
+    final Uint8List bytes;
+    if (kIsWeb) {
+      if (picked.bytes == null) {
+        throw Exception('Tidak bisa membaca file yang dipilih.');
+      }
+      bytes = picked.bytes!;
+    } else {
+      if (picked.path == null) {
+        throw Exception('Tidak bisa membaca file yang dipilih.');
+      }
+      bytes = await File(picked.path!).readAsBytes();
     }
-    final bytes = await File(path).readAsBytes();
     final data = await decryptBackup(bytes, passphrase);
     return BackupPreview(data);
   }

@@ -11,11 +11,16 @@
 // - Penggabungannya per baris, last-write-wins (lihat sync_engine.dart).
 // - Sinkron berjalan otomatis: saat aplikasi dibuka/kembali ke depan, dan
 //   beberapa detik setelah ada perubahan data.
+// - Versi web (PC): izin Google di browser hanya berlaku selama tab terbuka
+//   (token ~1 jam, tidak bisa diperbarui diam-diam), jadi pengguna perlu
+//   menekan "Masuk dengan Google" lagi setiap membuka aplikasi (lihat
+//   web_gate_screen.dart). Tidak ada login diam-diam/One Tap di web.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -73,9 +78,26 @@ class DriveSync with WidgetsBindingObserver {
   static final _storage = const FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
   );
+  // OAuth client "DompetDigitalKu Web" (ID client bersifat publik). Di
+  // Android, client diambil dari konfigurasi aplikasi.
+  static const _webClientId =
+      '681675792324-2dda7a7fnjqqb184nrlk50rgrqrh7tud.apps.googleusercontent.com';
   static final _google = GoogleSignIn(
+    clientId: kIsWeb ? _webClientId : null,
     scopes: ['email', 'https://www.googleapis.com/auth/drive.appdata'],
   );
+
+  /// Akun Google yang sedang aktif tanpa membuka jendela apa pun. Di web
+  /// hanya sesi yang sudah dibuka lewat tombol (popup) di tab ini. Di HP,
+  /// [fresh] memaksa login diam-diam ulang (memperbarui sesi).
+  static Future<GoogleSignInAccount?> _account({bool fresh = false}) async {
+    if (kIsWeb) return _google.currentUser;
+    if (fresh) return _google.signInSilently();
+    return _google.currentUser ?? await _google.signInSilently();
+  }
+
+  /// Sudah ada sesi Google aktif di tab/proses ini.
+  static bool get hasGoogleSession => _google.currentUser != null;
 
   /// Status untuk ditampilkan di layar Sinkron.
   static final state = ValueNotifier(const SyncState());
@@ -140,7 +162,7 @@ class DriveSync with WidgetsBindingObserver {
   /// Langkah 2: simpan sandi sinkron lalu sinkron pertama kali. Kalau data
   /// di Drive sudah ada, sandinya dicek dulu dengan membukanya.
   static Future<void> enable(String passphrase) async {
-    final account = _google.currentUser ?? await _google.signInSilently();
+    final account = await _account();
     if (account == null) throw StateError('Belum masuk ke Google.');
     final client = DriveClient(await account.authHeaders);
     final file = await client.find(_fileName);
@@ -159,7 +181,7 @@ class DriveSync with WidgetsBindingObserver {
   static Future<void> disable({bool deleteRemote = false}) async {
     _debounce?.cancel();
     if (deleteRemote) {
-      final account = _google.currentUser ?? await _google.signInSilently();
+      final account = await _account();
       if (account != null) {
         final client = DriveClient(await account.authHeaders);
         final file = await client.find(_fileName);
@@ -207,7 +229,7 @@ class DriveSync with WidgetsBindingObserver {
     if (pass == null) return;
     state.value = state.value.copyWith(syncing: true);
     try {
-      final account = await _google.signInSilently();
+      final account = await _account(fresh: true);
       if (account == null) {
         state.value = state.value.copyWith(
           syncing: false,
@@ -266,10 +288,11 @@ class DriveSync with WidgetsBindingObserver {
 
   /// Masuk ulang ke Google secara interaktif (kalau sesi silent gagal),
   /// lalu sinkron.
-  static Future<void> reconnect() async {
+  static Future<bool> reconnect() async {
     final account = await _google.signIn();
-    if (account == null) return;
+    if (account == null) return false;
     await syncNow();
+    return true;
   }
 
   // ------------------------------------------------------------ Enkripsi

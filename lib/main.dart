@@ -1,4 +1,5 @@
 // lib/main.dart
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -12,9 +13,11 @@ import 'route_observer.dart';
 import 'screens/biometric_lock_screen.dart';
 import 'screens/consent_screen.dart';
 import 'screens/migration_screen.dart';
+import 'screens/web_gate_screen.dart';
 import 'sync/drive_sync.dart';
 import 'screens/home_screen.dart';
 import 'theme.dart';
+import 'web/web_session.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,6 +46,9 @@ Future<void> main() async {
   await initializeDateFormatting('en_US', null);
   await ThemeController.instance.load();
   await LocaleController.instance.load();
+  // Versi web: status sinkron harus sudah terbaca sebelum layar pertama
+  // (menentukan layar masuk mana yang tampil, lihat _WebGate).
+  if (kIsWeb) await DriveSync.init();
   runApp(const DompetDigitalKuApp());
   // Persetujuan iklan (GDPR, hanya muncul untuk pengguna Eropa) lalu
   // inisialisasi SDK AdMob — lihat ads/ads_consent.dart. Device tanpa GMS
@@ -50,7 +56,7 @@ Future<void> main() async {
   AdsConsent.gatherAndInit();
   // Sinkron Google Drive (kalau diaktifkan) — tidak ditunggu, berjalan di
   // belakang setelah UI tampil.
-  DriveSync.init();
+  if (!kIsWeb) DriveSync.init();
   // Salinan otomatis harian di HP (lihat backup/auto_backup.dart).
   AutoBackup.runIfDue();
 }
@@ -89,6 +95,19 @@ class DompetDigitalKuApp extends StatelessWidget {
               // seluruh isi app (mulai dari _AuthGate ke bawah) dibangun
               // ulang total begitu salah satunya berganti, jadi warna/teksnya
               // langsung berubah tanpa perlu refresh manual.
+              // Versi web di layar lebar: konten dibatasi selebar ini di
+              // tengah (UI aplikasi dirancang untuk layar HP/tablet).
+              builder: kIsWeb
+                  ? (context, child) => ColoredBox(
+                      color: AppColors.bg,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 860),
+                          child: child,
+                        ),
+                      ),
+                    )
+                  : null,
               home: _AuthGate(
                 key: ValueKey(
                   '${ThemeController.instance.isDark}_${locale.languageCode}',
@@ -147,10 +166,34 @@ class _AuthGateState extends State<_AuthGate> {
             onAccepted: () => setState(() => _stateFuture = _check()),
           );
         }
+        if (kIsWeb) return const _WebGate();
         if (migrationPending) return const MigrationScreen();
         return biometricLockOn
             ? const BiometricLockScreen()
             : const HomeScreen();
+      },
+    );
+  }
+}
+
+/// Versi web: harus melewati layar masuk (Google + sandi sinkron) dulu
+/// setiap tab dibuka; setelah Keluar, kembali ke layar masuk.
+class _WebGate extends StatelessWidget {
+  const _WebGate();
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: WebSession.unlocked,
+      builder: (context, unlocked, _) {
+        if (unlocked) return const HomeScreen();
+        return ValueListenableBuilder<SyncState>(
+          valueListenable: DriveSync.state,
+          builder: (context, sync, _) => WebGateScreen(
+            key: ValueKey(sync.enabled),
+            syncEnabled: sync.enabled,
+          ),
+        );
       },
     );
   }

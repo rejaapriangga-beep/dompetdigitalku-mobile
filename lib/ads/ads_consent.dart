@@ -49,7 +49,7 @@ class AdsConsent {
   /// Pengguna di wilayah GDPR wajib bisa mengubah pilihannya kapan saja —
   /// tombol "Pengaturan Privasi Iklan" hanya tampil kalau ini true.
   static Future<bool> privacyOptionsRequired() async {
-    if (!kAdsEnabled) return false;
+    if (!kAdsEnabled || kIsWeb) return false;
     try {
       return await ConsentInformation.instance
               .getPrivacyOptionsRequirementStatus() ==

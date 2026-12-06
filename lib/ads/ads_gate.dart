@@ -20,6 +20,7 @@
 // yang sudah dikonfirmasi nyata (Huawei/Honor), tanpa efek samping di
 // device lain.
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:device_info_plus/device_info_plus.dart';
 
 class AdsGate {
@@ -33,6 +34,8 @@ class AdsGate {
   static Future<bool> get adsSupported => _future ??= _check();
 
   static Future<bool> _check() async {
+    // Versi web (PC) tidak menampilkan iklan sama sekali.
+    if (kIsWeb) return false;
     // Huawei/Honor murni soal merek Android -- di iOS langsung anggap aman.
     if (!Platform.isAndroid) return true;
 

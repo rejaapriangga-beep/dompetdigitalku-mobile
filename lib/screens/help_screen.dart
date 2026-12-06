@@ -2,6 +2,7 @@
 // Panduan singkat pemakaian aplikasi, dikelompokkan per fitur (accordion
 // biar ringkas — tinggal tap judulnya untuk buka/tutup). Isinya statis,
 // tidak perlu koneksi internet.
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../ads/bottom_banner_ad.dart';
 import '../biometric/biometric_prefs.dart';
@@ -146,8 +147,10 @@ class HelpScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          const _BiometricLockTile(),
+          if (!kIsWeb) ...[
+            const SizedBox(height: 12),
+            const _BiometricLockTile(),
+          ],
           const SizedBox(height: 16),
           ..._sections.map((s) => _HelpTile(section: s)),
           const SizedBox(height: 8),

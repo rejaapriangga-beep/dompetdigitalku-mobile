@@ -4,6 +4,7 @@
 // hasil satu kali verifikasi (berhasil/tidak). Semua PlatformException dari
 // plugin (dibatalkan user, sidik jari terkunci sementara, dll) ditelan di
 // sini dan dianggap "gagal" biasa — pemanggil tidak perlu peduli detailnya.
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:local_auth/local_auth.dart';
 
 class BiometricService {
@@ -13,6 +14,7 @@ class BiometricService {
   /// Perangkat punya sensor sidik jari/Face ID YANG SUDAH didaftarkan di
   /// pengaturan Android (bukan cuma hardware-nya ada).
   static Future<bool> isSupported() async {
+    if (kIsWeb) return false;
     try {
       final deviceSupported = await _auth.isDeviceSupported();
       final canCheck = await _auth.canCheckBiometrics;

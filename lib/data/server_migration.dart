@@ -5,6 +5,7 @@
 // tersebut dari server. Semua ini memakai sesi login lama (token yang sudah
 // tersimpan, atau login ulang dari layar Backup).
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:dio/dio.dart';
 import '../api/api_client.dart';
 import '../api/auth_api.dart';
@@ -29,6 +30,7 @@ class ServerMigration {
 
   /// Ada sesi login lama yang datanya belum dipindah ke HP ini.
   static Future<bool> isPending() async =>
+      !kIsWeb &&
       await AuthApi.isLoggedIn() &&
       await LocalStore.getMeta(_migratedKey) == null;
 

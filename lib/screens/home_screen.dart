@@ -1,6 +1,7 @@
 // lib/screens/home_screen.dart
 // Mirror dari app/page.tsx (Beranda web): ringkasan kekayaan bersih,
 // komposisi aset, rasio keuangan, transaksi terakhir, dan menu utama.
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../ads/bottom_banner_ad.dart';
 import '../api/data_api.dart';
@@ -19,6 +20,7 @@ import 'reports_screen.dart';
 import 'backup_screen.dart';
 import 'help_screen.dart';
 import 'onboarding_screen.dart';
+import '../web/web_session.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -237,6 +239,12 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             icon: const Icon(Icons.help_outline),
             tooltip: S.t.helpTooltip,
           ),
+          if (kIsWeb)
+            IconButton(
+              onPressed: () => WebSession.logout(context),
+              icon: const Icon(Icons.logout),
+              tooltip: S.t.webLogout,
+            ),
         ],
       ),
       body: Column(

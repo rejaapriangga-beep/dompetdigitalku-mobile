@@ -7,8 +7,12 @@
 //
 // Trade-off yang tetap berlaku: hilang kalau aplikasi di-uninstall atau
 // storage dibersihkan tanpa pernah diekspor dulu.
+//
+// Versi web (PC) tidak menyimpan foto invoice: semua fungsi di sini jadi
+// no-op di browser (lampiran tetap ada di HP tempat fotonya diambil).
 import 'dart:io';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import '../crypto/aes_gcm_box.dart';
 import 'vault_key.dart';
@@ -38,6 +42,7 @@ class LocalInvoiceStore {
     String transactionId,
     File source,
   ) async {
+    if (kIsWeb) return;
     final dir = await _dir();
     final ext = source.path.split('.').last;
     final bytes = await source.readAsBytes();
@@ -99,6 +104,7 @@ class LocalInvoiceStore {
   /// Baca & dekripsi foto invoice lokal untuk [transactionId]. Return null
   /// kalau tidak ada.
   static Future<Uint8List?> getLocalInvoiceBytes(String transactionId) async {
+    if (kIsWeb) return null;
     final dir = await _dir();
     final file = await _findEncryptedFile(dir, transactionId);
     if (file == null) return null;
@@ -112,6 +118,7 @@ class LocalInvoiceStore {
   }
 
   static Future<void> deleteLocalInvoice(String transactionId) async {
+    if (kIsWeb) return;
     final dir = await _dir();
     final file = await _findEncryptedFile(dir, transactionId);
     if (file != null && await file.exists()) {
@@ -121,6 +128,7 @@ class LocalInvoiceStore {
 
   /// Hapus semua foto invoice lokal (fitur "Hapus Semua Data").
   static Future<void> deleteAll() async {
+    if (kIsWeb) return;
     final dir = await _dir();
     if (await dir.exists()) await dir.delete(recursive: true);
   }
@@ -129,6 +137,7 @@ class LocalInvoiceStore {
   static Future<Set<String>> getLocalInvoiceIds(
     List<String> transactionIds,
   ) async {
+    if (kIsWeb) return {};
     final dir = await _dir();
     if (!await dir.exists()) return {};
     final files = dir
@@ -147,6 +156,7 @@ class LocalInvoiceStore {
   /// arsip ekspor. Bisa cukup besar di memori kalau foto banyak; wajar
   /// untuk skala pemakaian rumah tangga.
   static Future<List<LocalInvoiceEntry>> getAllEntries() async {
+    if (kIsWeb) return [];
     final dir = await _dir();
     if (!await dir.exists()) return [];
     final key = await VaultKeyStore.instance.getOrCreateKey();
@@ -179,6 +189,7 @@ class LocalInvoiceStore {
   /// Simpan ulang satu entri dari arsip yang diimpor — dienkripsi ulang
   /// dengan vault key perangkat SAAT INI (bisa beda dari perangkat asal).
   static Future<void> restoreEntry(LocalInvoiceEntry entry) async {
+    if (kIsWeb) return;
     final dir = await _dir();
     await _writeEncrypted(
       dir,

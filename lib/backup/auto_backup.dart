@@ -9,6 +9,7 @@
 // tetap perlu backup manual atau sinkron Google Drive.
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import '../data/local_db.dart';
 import '../data/local_store.dart';
@@ -41,6 +42,7 @@ class AutoBackup {
   /// Tidak pernah melempar error — kegagalan salinan otomatis tidak boleh
   /// mengganggu pemakaian aplikasi.
   static Future<void> runIfDue() async {
+    if (kIsWeb) return;
     try {
       final entries = await list();
       final now = DateTime.now();
@@ -72,12 +74,14 @@ class AutoBackup {
 
   /// Hapus semua salinan otomatis (bagian dari "Hapus Semua Data").
   static Future<void> deleteAll() async {
+    if (kIsWeb) return;
     final dir = await _dir();
     if (await dir.exists()) await dir.delete(recursive: true);
   }
 
   /// Salinan yang ada, terbaru dulu.
   static Future<List<AutoBackupEntry>> list() async {
+    if (kIsWeb) return [];
     final dir = await _dir();
     final entries = <AutoBackupEntry>[];
     for (final f in dir.listSync().whereType<File>()) {
