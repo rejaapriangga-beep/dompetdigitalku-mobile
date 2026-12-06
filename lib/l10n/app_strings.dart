@@ -398,6 +398,20 @@ class AppStringsData {
     required this.syncWrongPass,
     required this.syncWrongPassStored,
     required this.syncNeedsSignIn,
+    required this.webWelcomeTitle,
+    required this.consentPointLocalWeb,
+    required this.consentPointSyncWeb,
+    required this.consentPointNoAdsWeb,
+    required this.webWelcomeBody,
+    required this.webConnectButton,
+    required this.webUnlockTitle,
+    required this.webUnlockBody,
+    required this.webContinueOffline,
+    required this.webLogout,
+    required this.webLogoutConfirmTitle,
+    required this.webLogoutConfirmBody,
+    required this.webLogoutUnsynced,
+    required this.webSharedComputerNote,
     required this.syncNetworkError,
     required this.syncUnknownError,
     required this.syncSyncing,
@@ -801,6 +815,20 @@ class AppStringsData {
   final String syncWrongPass;
   final String syncWrongPassStored;
   final String syncNeedsSignIn;
+  final String webWelcomeTitle;
+  final String consentPointLocalWeb;
+  final String consentPointSyncWeb;
+  final String consentPointNoAdsWeb;
+  final String webWelcomeBody;
+  final String webConnectButton;
+  final String webUnlockTitle;
+  final String webUnlockBody;
+  final String webContinueOffline;
+  final String webLogout;
+  final String webLogoutConfirmTitle;
+  final String webLogoutConfirmBody;
+  final String webLogoutUnsynced;
+  final String webSharedComputerNote;
   final String syncNetworkError;
   final String syncUnknownError;
   final String syncSyncing;
@@ -1417,6 +1445,20 @@ const _id = AppStringsData(
   syncWrongPass: 'Sandi sinkron salah.',
   syncWrongPassStored: 'Sandi sinkron di HP ini tidak cocok dengan data di Drive (mungkin diganti dari HP lain). Matikan lalu aktifkan lagi sinkron dengan sandi yang benar.',
   syncNeedsSignIn: 'Perlu masuk lagi ke Google. Ketuk Sinkron Sekarang.',
+  webWelcomeTitle: 'DompetDigitalKu untuk PC',
+  consentPointLocalWeb: 'Data keuangan Anda disimpan di browser komputer ini dan di Google Drive milik Anda sendiri, tidak di server kami.',
+  consentPointSyncWeb: 'Data di Google Drive dienkripsi dengan sandi sinkron Anda, jadi hanya Anda yang bisa membukanya.',
+  consentPointNoAdsWeb: 'Versi web tidak menampilkan iklan.',
+  webWelcomeBody: 'Catat keuangan dari komputer dengan data yang sama seperti di HP. Data disinkronkan lewat Google Drive milik Anda sendiri dan dienkripsi dengan sandi sinkron, tidak disimpan di server kami.\n\nKalau sudah memakai Sinkron Google Drive di HP, masuk dengan akun Google dan sandi sinkron yang sama.',
+  webConnectButton: 'Masuk dengan Google',
+  webUnlockTitle: 'Selamat datang kembali',
+  webUnlockBody: 'Masuk ke Google lagi untuk mengambil data terbaru dari Google Drive Anda.',
+  webContinueOffline: 'Buka tanpa sinkron',
+  webLogout: 'Keluar',
+  webLogoutConfirmTitle: 'Keluar dari komputer ini?',
+  webLogoutConfirmBody: 'Data di browser ini akan dihapus. Data Anda tetap ada di Google Drive dan di HP.',
+  webLogoutUnsynced: 'Sinkron terakhir gagal, jadi perubahan terbaru di komputer ini bisa hilang. Tetap keluar?',
+  webSharedComputerNote: 'Di komputer bersama atau umum, selalu tekan Keluar setelah selesai.',
   syncNetworkError: 'Sinkron gagal. Periksa koneksi internet Anda.',
   syncUnknownError: 'Sinkron gagal. Coba lagi nanti.',
   syncSyncing: 'Menyinkronkan…',
@@ -1918,6 +1960,20 @@ const _en = AppStringsData(
   syncWrongPass: 'Wrong sync password.',
   syncWrongPassStored: 'The sync password on this phone doesn\'t match the Drive data (it may have been changed from another phone). Turn sync off and on again with the right password.',
   syncNeedsSignIn: 'You need to sign in to Google again. Tap Sync Now.',
+  webWelcomeTitle: 'DompetDigitalKu for PC',
+  consentPointLocalWeb: 'Your financial data is stored in this computer\'s browser and in your own Google Drive, not on our server.',
+  consentPointSyncWeb: 'Data in Google Drive is encrypted with your sync password, so only you can open it.',
+  consentPointNoAdsWeb: 'The web version shows no ads.',
+  webWelcomeBody: 'Manage your finances from a computer with the same data as on your phone. Data is synced through your own Google Drive and encrypted with your sync password; it is never stored on our servers.\n\nIf you already use Google Drive Sync on your phone, sign in with the same Google account and sync password.',
+  webConnectButton: 'Sign in with Google',
+  webUnlockTitle: 'Welcome back',
+  webUnlockBody: 'Sign in to Google again to fetch the latest data from your Google Drive.',
+  webContinueOffline: 'Open without syncing',
+  webLogout: 'Log out',
+  webLogoutConfirmTitle: 'Log out of this computer?',
+  webLogoutConfirmBody: 'Data in this browser will be erased. Your data stays in Google Drive and on your phone.',
+  webLogoutUnsynced: 'The last sync failed, so recent changes on this computer may be lost. Log out anyway?',
+  webSharedComputerNote: 'On a shared or public computer, always log out when you are done.',
   syncNetworkError: 'Sync failed. Check your internet connection.',
   syncUnknownError: 'Sync failed. Try again later.',
   syncSyncing: 'Syncing…',

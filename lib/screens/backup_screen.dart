@@ -8,6 +8,7 @@
 // pengguna (lihat lib/backup/backup_crypto.dart) — kalau lupa
 // passphrase-nya, backup tidak bisa dipulihkan lagi, itu memang cara kerja
 // enkripsi yang aman.
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../ads/bottom_banner_ad.dart';
@@ -336,9 +337,9 @@ class _BackupScreenState extends State<BackupScreen> {
                 subtitle: st.enabled
                     ? (st.email != null ? syncConnectedAs(st.email!) : '')
                     : S.t.syncOff,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SyncScreen()),
-                ),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const SyncScreen())),
               ),
             ),
 
@@ -380,43 +381,46 @@ class _BackupScreenState extends State<BackupScreen> {
               onTap: _restoreLocal,
             ),
 
-            const SizedBox(height: 22),
-            Text(
-              S.t.autoBackupTitle,
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              S.t.autoBackupDescription,
-              style: TextStyle(fontSize: 12, color: AppColors.inkSoft),
-            ),
-            const SizedBox(height: 10),
-            _ActionTile(
-              icon: Icons.history,
-              color: AppColors.primary,
-              title: S.t.autoBackupRestoreTitle,
-              subtitle: S.t.autoBackupRestoreSubtitle,
-              onTap: _restoreAuto,
-            ),
+            // Salinan otomatis & pindahan dari akun lama hanya ada di HP.
+            if (!kIsWeb) ...[
+              const SizedBox(height: 22),
+              Text(
+                S.t.autoBackupTitle,
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                S.t.autoBackupDescription,
+                style: TextStyle(fontSize: 12, color: AppColors.inkSoft),
+              ),
+              const SizedBox(height: 10),
+              _ActionTile(
+                icon: Icons.history,
+                color: AppColors.primary,
+                title: S.t.autoBackupRestoreTitle,
+                subtitle: S.t.autoBackupRestoreSubtitle,
+                onTap: _restoreAuto,
+              ),
 
-            const SizedBox(height: 22),
-            Text(
-              S.t.importFromServerTitle,
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              S.t.importFromServerDescription,
-              style: TextStyle(fontSize: 12, color: AppColors.inkSoft),
-            ),
-            const SizedBox(height: 10),
-            _ActionTile(
-              icon: Icons.cloud_download_outlined,
-              color: AppColors.inkSoft,
-              title: S.t.importFromServerButton,
-              subtitle: 'dompetdigitalku.my.id',
-              onTap: _importFromServer,
-            ),
+              const SizedBox(height: 22),
+              Text(
+                S.t.importFromServerTitle,
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                S.t.importFromServerDescription,
+                style: TextStyle(fontSize: 12, color: AppColors.inkSoft),
+              ),
+              const SizedBox(height: 10),
+              _ActionTile(
+                icon: Icons.cloud_download_outlined,
+                color: AppColors.inkSoft,
+                title: S.t.importFromServerButton,
+                subtitle: 'dompetdigitalku.my.id',
+                onTap: _importFromServer,
+              ),
+            ],
           ],
         ),
       ),

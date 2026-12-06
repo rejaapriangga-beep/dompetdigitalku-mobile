@@ -10,7 +10,11 @@ import '../sync/drive_sync.dart';
 import '../theme.dart';
 
 class SyncScreen extends StatefulWidget {
-  const SyncScreen({super.key});
+  /// Tutup layar ini otomatis begitu sinkron berhasil diaktifkan (dipakai
+  /// layar masuk versi web).
+  final bool popWhenEnabled;
+
+  const SyncScreen({super.key, this.popWhenEnabled = false});
 
   @override
   State<SyncScreen> createState() => _SyncScreenState();
@@ -33,6 +37,7 @@ class _SyncScreenState extends State<SyncScreen> {
         if (pass == null) return;
         try {
           await DriveSync.enable(pass);
+          if (widget.popWhenEnabled && mounted) Navigator.of(context).pop();
           return;
         } on WrongSyncPassphrase {
           if (mounted) _snack(S.t.syncWrongPass);

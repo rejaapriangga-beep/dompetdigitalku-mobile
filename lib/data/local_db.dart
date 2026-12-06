@@ -13,8 +13,14 @@
 //   dari total − log pembayaran (debt_payments, insert-only) − transaksi
 //   pengeluaran yang ditautkan ke utang itu. Dengan begitu dua pembayaran
 //   dari dua HP tidak saling menimpa saat digabung.
+//
+// Versi web (browser di PC) memakai SQLite yang dikompilasi ke WebAssembly
+// (sqflite_common_ffi_web); datanya tersimpan di penyimpanan browser
+// (IndexedDB) di komputer itu saja — tetap tidak pernah ke server kita.
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 class LocalDb {
   static const _fileName = 'dompetdigitalku.db';
@@ -29,8 +35,11 @@ class LocalDb {
   /// sqflite_common_ffi), skemanya dibuat lewat [createSchema].
   static void useForTesting(Database db) => _instance = Future.value(db);
 
+  static DatabaseFactory get _factory =>
+      kIsWeb ? databaseFactoryFfiWeb : databaseFactory;
+
   static Future<String> _path() async =>
-      p.join(await getDatabasesPath(), _fileName);
+      kIsWeb ? _fileName : p.join(await getDatabasesPath(), _fileName);
 
   /// Hapus seluruh isi database (fitur "Hapus Semua Data"). Pembukaan
   /// berikutnya membuat database baru berisi data bawaan lagi.
@@ -38,15 +47,17 @@ class LocalDb {
     final current = _instance;
     _instance = null;
     if (current != null) await (await current).close();
-    await deleteDatabase(await _path());
+    await _factory.deleteDatabase(await _path());
   }
 
   static Future<Database> _open() async {
     final path = await _path();
-    return openDatabase(
+    return _factory.openDatabase(
       path,
-      version: _version,
-      onCreate: (db, _) => createSchema(db),
+      options: OpenDatabaseOptions(
+        version: _version,
+        onCreate: (db, _) => createSchema(db),
+      ),
     );
   }
 

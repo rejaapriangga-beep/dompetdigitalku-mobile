@@ -1,0 +1,70 @@
+name: Web (PC) deploy
+
+# Versi web (PC) aplikasi yang sama, di https://app.dompetdigitalku.my.id,
+# di-host GitHub Pages. Hanya file statis aplikasi yang di-host di sini; data
+# pengguna tersimpan di browser mereka & Google Drive mereka sendiri, tidak
+# pernah lewat GitHub atau server kita.
+#
+# Tidak butuh secret apa pun (memakai GITHUB_TOKEN bawaan). Sekali saja di
+# Settings → Pages: Source = "GitHub Actions", Custom domain =
+# app.dompetdigitalku.my.id, centang Enforce HTTPS.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Semua file (CanvasKit, SQLite WASM) di-host sendiri, tanpa CDN
+      # pihak ketiga; nama file ber-hash supaya browser selalu dapat versi
+      # terbaru setelah deploy.
+      - name: Build web
+        run: >-
+          flutter build web --release
+          --no-web-resources-cdn
+          --web-content-hash
+          --no-wasm-dry-run
+
+      - name: Custom domain
+        run: echo "app.dompetdigitalku.my.id" > build/web/CNAME
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

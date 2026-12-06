@@ -1,5 +1,6 @@
 // lib/screens/transactions_screen.dart
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -57,7 +58,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       final valid = value == 'all'
           ? _categories
           : _categories.where((c) => c.type == value).toList();
-      if (_categoryFilter != null && !valid.any((c) => c.id == _categoryFilter)) {
+      if (_categoryFilter != null &&
+          !valid.any((c) => c.id == _categoryFilter)) {
         _categoryFilter = null;
       }
     });
@@ -259,227 +261,233 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           const TopMenuBar(current: TopMenuDestination.transactions),
           Expanded(
             child: RefreshIndicator(
-        onRefresh: _load,
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                children: [
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        _error!,
-                        style: TextStyle(color: AppColors.coral),
-                      ),
-                    ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MiniStat(
-                          label: S.t.statIncome,
-                          value: rp(_income),
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _MiniStat(
-                          label: S.t.statExpense,
-                          value: rp(_expense),
-                          color: AppColors.coral,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _MiniStat(
-                          label: S.t.statBalance,
-                          value: rp(_income - _expense),
-                          color: AppColors.sky,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    S.t.historySectionTitle,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      _TypeFilterChip(
-                        label: S.t.filterAll,
-                        selected: _typeFilter == 'all',
-                        onTap: () => _setTypeFilter('all'),
-                      ),
-                      _TypeFilterChip(
-                        label: S.t.statIncome,
-                        selected: _typeFilter == 'income',
-                        onTap: () => _setTypeFilter('income'),
-                      ),
-                      _TypeFilterChip(
-                        label: S.t.statExpense,
-                        selected: _typeFilter == 'expense',
-                        onTap: () => _setTypeFilter('expense'),
-                      ),
-                      SizedBox(
-                        width: 160,
-                        child: DropdownButtonFormField<String?>(
-                          initialValue: _categoryFilter,
-                          isDense: true,
-                          isExpanded: true,
-                          style: TextStyle(fontSize: 12, color: AppColors.ink),
-                          decoration: const InputDecoration(
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
+              onRefresh: _load,
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                      children: [
+                        if (_error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Text(
+                              _error!,
+                              style: TextStyle(color: AppColors.coral),
                             ),
                           ),
-                          items: [
-                            DropdownMenuItem(
-                              value: null,
-                              child: Text(
-                                S.t.filterCategoryAll,
-                                overflow: TextOverflow.ellipsis,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _MiniStat(
+                                label: S.t.statIncome,
+                                value: rp(_income),
+                                color: AppColors.primary,
                               ),
                             ),
-                            ..._categoriesForFilter.map(
-                              (c) => DropdownMenuItem(
-                                value: c.id,
-                                child: Text(
-                                  c.name,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _MiniStat(
+                                label: S.t.statExpense,
+                                value: rp(_expense),
+                                color: AppColors.coral,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _MiniStat(
+                                label: S.t.statBalance,
+                                value: rp(_income - _expense),
+                                color: AppColors.sky,
                               ),
                             ),
                           ],
-                          onChanged: (v) =>
-                              setState(() => _categoryFilter = v),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: _pickDateFrom,
-                          child: InputDecorator(
-                            decoration: InputDecoration(
-                              isDense: true,
-                              labelText: S.t.fromLabel,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 10,
-                              ),
-                            ),
-                            child: Text(
-                              _dateFrom == null
-                                  ? '—'
-                                  : DateFormat('d/M/yyyy').format(_dateFrom!),
-                              style: const TextStyle(fontSize: 12),
-                            ),
+                        const SizedBox(height: 20),
+                        Text(
+                          S.t.historySectionTitle,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: InkWell(
-                          onTap: _pickDateTo,
-                          child: InputDecorator(
-                            decoration: InputDecoration(
-                              isDense: true,
-                              labelText: S.t.toLabel,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 10,
-                              ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            _TypeFilterChip(
+                              label: S.t.filterAll,
+                              selected: _typeFilter == 'all',
+                              onTap: () => _setTypeFilter('all'),
                             ),
-                            child: Text(
-                              _dateTo == null
-                                  ? '—'
-                                  : DateFormat('d/M/yyyy').format(_dateTo!),
-                              style: const TextStyle(fontSize: 12),
+                            _TypeFilterChip(
+                              label: S.t.statIncome,
+                              selected: _typeFilter == 'income',
+                              onTap: () => _setTypeFilter('income'),
                             ),
-                          ),
-                        ),
-                      ),
-                      if (_dateFrom != null || _dateTo != null)
-                        IconButton(
-                          icon: const Icon(Icons.clear, size: 18),
-                          tooltip: S.t.clearDateFilter,
-                          onPressed: () => setState(() {
-                            _dateFrom = null;
-                            _dateTo = null;
-                          }),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _searchCtrl,
-                    style: const TextStyle(fontSize: 12),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      hintText: S.t.searchTransactionHint,
-                      hintStyle: const TextStyle(fontSize: 12),
-                      prefixIcon: const Icon(Icons.search, size: 20),
-                      suffixIcon: _searchCtrl.text.isEmpty
-                          ? null
-                          : IconButton(
-                              icon: const Icon(Icons.clear, size: 18),
-                              onPressed: () => _searchCtrl.clear(),
+                            _TypeFilterChip(
+                              label: S.t.statExpense,
+                              selected: _typeFilter == 'expense',
+                              onTap: () => _setTypeFilter('expense'),
                             ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  if (_filteredTransactions.isEmpty)
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
-                      child: Center(
-                        child: Text(
-                          S.t.noTransactionsYet,
-                          style: TextStyle(color: AppColors.inkSoft),
-                        ),
-                      ),
-                    )
-                  else
-                    ..._filteredTransactions.map(
-                      (t) => _TransactionRow(
-                        t: t,
-                        hasInvoice:
-                            _localInvoiceIds.contains(t.id) ||
-                            t.invoiceUrl != null,
-                        onDelete: () => _deleteTx(t),
-                        onViewInvoice: () => _viewInvoice(t),
-                        onTap: () => Navigator.of(context)
-                            .push(
-                              MaterialPageRoute(
-                                builder: (_) => TransactionDetailScreen(
-                                  transaction: t,
-                                  hasLocalInvoice: _localInvoiceIds.contains(
-                                    t.id,
+                            SizedBox(
+                              width: 160,
+                              child: DropdownButtonFormField<String?>(
+                                initialValue: _categoryFilter,
+                                isDense: true,
+                                isExpanded: true,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.ink,
+                                ),
+                                decoration: const InputDecoration(
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
                                   ),
-                                  accounts: _accounts,
-                                  debts: _debts,
-                                  categories: _categories,
+                                ),
+                                items: [
+                                  DropdownMenuItem(
+                                    value: null,
+                                    child: Text(
+                                      S.t.filterCategoryAll,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  ..._categoriesForFilter.map(
+                                    (c) => DropdownMenuItem(
+                                      value: c.id,
+                                      child: Text(
+                                        c.name,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                onChanged: (v) =>
+                                    setState(() => _categoryFilter = v),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: InkWell(
+                                onTap: _pickDateFrom,
+                                child: InputDecorator(
+                                  decoration: InputDecoration(
+                                    isDense: true,
+                                    labelText: S.t.fromLabel,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 10,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    _dateFrom == null
+                                        ? '—'
+                                        : DateFormat(
+                                            'd/M/yyyy',
+                                          ).format(_dateFrom!),
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
                                 ),
                               ),
-                            )
-                            .then((_) => _load()),
-                      ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: InkWell(
+                                onTap: _pickDateTo,
+                                child: InputDecorator(
+                                  decoration: InputDecoration(
+                                    isDense: true,
+                                    labelText: S.t.toLabel,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 10,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    _dateTo == null
+                                        ? '—'
+                                        : DateFormat(
+                                            'd/M/yyyy',
+                                          ).format(_dateTo!),
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (_dateFrom != null || _dateTo != null)
+                              IconButton(
+                                icon: const Icon(Icons.clear, size: 18),
+                                tooltip: S.t.clearDateFilter,
+                                onPressed: () => setState(() {
+                                  _dateFrom = null;
+                                  _dateTo = null;
+                                }),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _searchCtrl,
+                          style: const TextStyle(fontSize: 12),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            hintText: S.t.searchTransactionHint,
+                            hintStyle: const TextStyle(fontSize: 12),
+                            prefixIcon: const Icon(Icons.search, size: 20),
+                            suffixIcon: _searchCtrl.text.isEmpty
+                                ? null
+                                : IconButton(
+                                    icon: const Icon(Icons.clear, size: 18),
+                                    onPressed: () => _searchCtrl.clear(),
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        if (_filteredTransactions.isEmpty)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24),
+                            child: Center(
+                              child: Text(
+                                S.t.noTransactionsYet,
+                                style: TextStyle(color: AppColors.inkSoft),
+                              ),
+                            ),
+                          )
+                        else
+                          ..._filteredTransactions.map(
+                            (t) => _TransactionRow(
+                              t: t,
+                              hasInvoice:
+                                  _localInvoiceIds.contains(t.id) ||
+                                  t.invoiceUrl != null,
+                              onDelete: () => _deleteTx(t),
+                              onViewInvoice: () => _viewInvoice(t),
+                              onTap: () => Navigator.of(context)
+                                  .push(
+                                    MaterialPageRoute(
+                                      builder: (_) => TransactionDetailScreen(
+                                        transaction: t,
+                                        hasLocalInvoice: _localInvoiceIds
+                                            .contains(t.id),
+                                        accounts: _accounts,
+                                        debts: _debts,
+                                        categories: _categories,
+                                      ),
+                                    ),
+                                  )
+                                  .then((_) => _load()),
+                            ),
+                          ),
+                      ],
                     ),
-                ],
-              ),
             ),
           ),
         ],
@@ -559,9 +567,7 @@ class _TypeFilterChip extends StatelessWidget {
         fontWeight: FontWeight.w600,
       ),
       backgroundColor: AppColors.bg,
-      side: BorderSide(
-        color: selected ? AppColors.primary : AppColors.border,
-      ),
+      side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
     );
   }
 }
@@ -989,7 +995,8 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
             // --- Scan Invoice (opsional) — cuma buat transaksi baru; kalau
             // sedang mengubah transaksi lama, foto invoice yang sudah ada
             // (kalau ada) tidak ikut diubah lewat form ini.
-            if (widget.editing == null)
+            // Tidak tersedia di versi web (PC): kamera/OCR/foto hanya di HP.
+            if (widget.editing == null && !kIsWeb)
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
