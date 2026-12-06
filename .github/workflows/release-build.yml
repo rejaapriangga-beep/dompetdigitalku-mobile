@@ -57,6 +57,9 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          # Dikunci ke versi yang terbukti bisa build. Flutter stable yang
+          # lebih baru mewajibkan Gradle 9.3+/AGP 9.1+ (migrasi terpisah).
+          flutter-version: 3.47.7
           channel: stable
           cache: true
 
